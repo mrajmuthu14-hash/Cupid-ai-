@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#21132f">
+<title>Cupid AI — Sample App</title>
+<style>
+:root{--bg:#160f20;--panel:#24182f;--panel2:#30203d;--pink:#f2a9cf;--lav:#c7b2ff;--text:#fff8ff;--muted:#c8b9ce;--line:#493653;--green:#9ce0bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#402447 0,#160f20 45%);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);min-height:100vh}
+.app{max-width:480px;margin:auto;min-height:100vh;padding:18px 16px 100px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 20px}
+.logo{font-size:25px;font-weight:850;letter-spacing:-1px;color:var(--pink)}.tag{font-size:11px;border:1px solid #72527d;color:#e7c8f0;padding:6px 10px;border-radius:99px}
+.hero{background:linear-gradient(145deg,#4b2850,#24172f 70%);border:1px solid #67436d;border-radius:24px;padding:24px 20px;overflow:hidden;position:relative}
+.heart{font-size:52px;text-align:center;filter:drop-shadow(0 0 18px #ed8fca);margin:3px 0 12px}
+h1{font-size:29px;line-height:1.12;margin:8px 0 10px;letter-spacing:-1px}h2{font-size:20px;margin:0 0 12px}p{color:var(--muted);line-height:1.5;margin:7px 0}
+.btn{border:0;border-radius:14px;padding:13px 16px;background:linear-gradient(90deg,#e995c5,#c8a9ff);color:#27142e;font-weight:800;font-size:14px;cursor:pointer;width:100%;margin-top:12px}
+.btn.secondary{background:#3b2948;color:#f8e9fa;border:1px solid #644b70}.btn:active{transform:scale(.99)}
+.card{background:rgba(42,29,53,.94);border:1px solid var(--line);border-radius:19px;padding:17px;margin-top:15px}
+.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;padding:7px 10px;margin:4px 4px 0 0;background:#45304f;border:1px solid #63496d;border-radius:99px;font-size:12px;color:#f4dff4}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:flex;justify-content:space-around;background:#1d1427ed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#c7b7ce;font-size:11px;display:flex;flex-direction:column;gap:4px;align-items:center;cursor:pointer;padding:5px 10px}nav button.active{color:var(--pink)}nav b{font-size:19px}
+.screen{display:none}.screen.active{display:block}
+label{display:block;font-size:13px;color:#eaddec;margin:13px 0 6px}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #604a6a;background:#1b1324;color:white;font:inherit;outline:none}
+textarea{min-height:100px;resize:vertical}
+.chips{margin-top:7px}.chip{border:1px solid #70547b;background:#382744;color:#f5e8f6;border-radius:99px;padding:8px 11px;margin:4px 4px 0 0;cursor:pointer}.chip.selected{background:#e9a6ce;color:#2b1730;border-color:#e9a6ce}
+.chat{display:flex;flex-direction:column;gap:10px;margin:14px 0}.bubble{padding:12px 14px;border-radius:15px;max-width:88%;font-size:14px;line-height:1.45}.bot{background:#3a2946;align-self:flex-start}.user{background:#8d5c91;align-self:flex-end}
+.result{background:#21172b;border-radius:13px;padding:12px;margin-top:10px}.bar{height:8px;background:#4b3b53;border-radius:20px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#e99ac7,#b8a0ff);width:0}
+.notice{font-size:11px;color:#bbaec4;margin-top:15px;line-height:1.5}.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);background:#e9a6ce;color:#28152e;padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<main class="app">
+<header><div class="logo">♡ Cupid AI</div><div class="tag">SAMPLE APP · V1.0</div></header>
+
+<section class="screen active" id="home">
+ <div class="hero">
+  <div class="heart">💗</div>
+  <h1>Beyond attraction.<br><span style="color:var(--pink)">Real connection.</span></h1>
+  <p>Understand people. Discover compatibility. Build meaningful connections.</p>
+  <button class="btn" onclick="show('profile')">Get started →</button>
+ </div>
+ <div class="card"><h2>Made for meaningful connections</h2><p>♡ Understand your values</p><p>✧ Reflect on relationship expectations</p><p>⌁ Explore compatibility with mutual consent</p></div>
+ <div class="card"><h2>Your privacy matters</h2><p>This demo uses only the information you enter on this device. It does not access ChatGPT chats or anyone else's private conversations.</p></div>
+ <p class="notice">Concept prototype only. No real matching, account system, cloud storage, or AI service is connected.</p>
+</section>
+
+<section class="screen" id="profile">
+ <div class="card"><h2>Your profile</h2><p class="small">Use a nickname. This sample does not need identifying details.</p>
+ <label>Nickname</label><input id="nickname" placeholder="e.g. Alex" maxlength="30">
+ <label>Age confirmation</label><select id="age"><option value="">Select</option><option value="18+">I am 18 or older</option></select>
+ <label>What matters to you? (Choose any)</label><div class="chips" id="values">
+ <button class="chip" onclick="toggle(this)">Trust</button><button class="chip" onclick="toggle(this)">Honesty</button><button class="chip" onclick="toggle(this)">Respect</button><button class="chip" onclick="toggle(this)">Communication</button><button class="chip" onclick="toggle(this)">Kindness</button><button class="chip" onclick="toggle(this)">Shared goals</button>
+ </div>
+ <label>What are you looking for?</label><select id="goal"><option value="">Choose one</option><option>Long-term relationship</option><option>Getting to know someone</option><option>Understanding an existing relationship</option></select>
+ <button class="btn" onclick="saveProfile()">Save profile</button></div>
+</section>
+
+<section class="screen" id="talk">
+ <div class="card"><h2>AI reflection space</h2><p>Write what you value in a healthy connection. The sample gives a simple reflection prompt; it is not connected to a live AI model.</p>
+ <div class="chat"><div class="bubble bot">What helps you feel respected and understood in a relationship?</div><div class="bubble user" id="sampleReply" style="display:none"></div></div>
+ <textarea id="reflection" placeholder="I feel understood when..."></textarea>
+ <button class="btn" onclick="reflect()">Reflect on my answer</button>
+ <div id="reflectionResult"></div></div>
+</section>
+
+<section class="screen" id="match">
+ <div class="card"><h2>Compatibility check</h2><p>Try the demo with two fictional profiles. No real people are searched or matched.</p>
+ <label>Profile A values</label><input id="aVals" value="Trust, Honesty, Respect">
+ <label>Profile B values</label><input id="bVals" value="Trust, Respect, Communication">
+ <button class="btn" onclick="compare()">Compare demo profiles</button><div id="matchResult"></div>
+ <p class="notice">A score is only a playful overlap indicator, not a prediction of love, consent, or relationship success.</p></div>
+</section>
+
+<section class="screen" id="privacy">
+ <div class="card"><h2>Privacy & consent</h2>
+ <p>• Cupid AI cannot access another person's ChatGPT history.</p>
+ <p>• Private conversations must never be collected or compared without explicit permission.</p>
+ <p>• A match should be suggested only when both people independently opt in.</p>
+ <p>• Either person can decline or withdraw at any time.</p>
+ <p>• This demo stores profile details only in the current page session; refreshing may clear them.</p>
+ </div>
+</section>
+</main>
+<nav>
+ <button class="active" data-screen="home" onclick="show('home')"><b>⌂</b>Home</button>
+ <button data-screen="profile" onclick="show('profile')"><b>◉</b>Profile</button>
+ <button data-screen="talk" onclick="show('talk')"><b>✧</b>Reflect</button>
+ <button data-screen="match" onclick="show('match')"><b>♡</b>Match</button>
+ <button data-screen="privacy" onclick="show('privacy')"><b>盾</b>Privacy</button>
+</nav>
+<script>
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));window.scrollTo(0,0)}
+function toggle(el){el.classList.toggle('selected')}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2100)}
+function saveProfile(){let n=document.getElementById('nickname').value.trim(),a=document.getElementById('age').value;if(!n||!a){toast('Enter a nickname and confirm 18+.');return}let vals=[...document.querySelectorAll('#values .selected')].map(x=>x.textContent);if(!vals.length){toast('Choose at least one value.');return}sessionStorage.setItem('cupidProfile',JSON.stringify({n,vals,goal:document.getElementById('goal').value}));toast('Demo profile saved for this session.')}
+function reflect(){let v=document.getElementById('reflection').value.trim();if(!v){toast('Write a little about what matters to you.');return}document.getElementById('sampleReply').style.display='block';document.getElementById('sampleReply').textContent=v;document.getElementById('reflectionResult').innerHTML='<div class="result"><b>Reflection prompt</b><p>Look for specific actions that demonstrate this value, and discuss expectations openly with the other person.</p><span class="small">Illustrative guidance — not generated by a live AI.</span></div>'}
+function compare(){let a=document.getElementById('aVals').value.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean),b=document.getElementById('bVals').value.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);if(!a.length||!b.length){toast('Enter values for both profiles.');return}let common=a.filter(x=>b.includes(x)),score=Math.round(common.length/Math.max(a.length,b.length)*100);document.getElementById('matchResult').innerHTML='<div class="result"><b>Shared values: '+(common.join(', ')||'None listed')+'</b><div class="bar"><span style="width:'+score+'%"></span></div><p>'+score+'% value overlap</p><span class="small">This compares listed words only; it is not a compatibility verdict.</span></div>'}
+</script>
+</body></html>
